@@ -6,7 +6,17 @@ const handler = nextConnect();
 
 handler.use(auth).post(async (request, response) => {
   try {
-    const { dni, firstName, lastName, email, username, password, mobile } =
+    const {
+      dni,
+      firstName,
+      lastName,
+      email,
+      username,
+      password,
+      mobile,
+      role,
+      roleId,
+    } =
       request.body;
 
     if (!dni || !firstName || !lastName || !email || !username || !password) {
@@ -26,6 +36,8 @@ handler.use(auth).post(async (request, response) => {
       username: username.toLowerCase(),
       password,
       mobile,
+      role,
+      roleId,
     });
 
     response.status(201).json({

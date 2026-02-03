@@ -1,5 +1,7 @@
 import PersonData from '@database/base/person';
 import UserData from '@database/base/user';
+import RoleData from '@database/base/role';
+import RolesOnUsersData from '@database/base/RolesOnUsers';
 import schemas from '@database/base/user/schemas';
 import { smtpSever } from '@lib/mail/server';
 import { hash } from '@lib/hash';
@@ -55,6 +57,17 @@ const createRecoverToken = async (
   );
 };
 
+const resolveRoleId = async (data) => {
+  if (data?.roleId) return toInteger(data.roleId);
+  if (!data?.role) return null;
+  const roleData = new RoleData();
+  const byCode = await roleData.where({ code: data.role }).getFirst();
+  if (byCode?.id) return byCode.id;
+  const byName = await roleData.where({ name: data.role }).getFirst();
+  if (byName?.id) return byName.id;
+  return null;
+};
+
 const createUser = async (data) => {
   try {
     const personData = new PersonData();
@@ -74,6 +87,15 @@ const createUser = async (data) => {
       email: data.email,
       personId: toInteger(person.id),
     });
+
+    const roleId = await resolveRoleId(data);
+    if (roleId) {
+      const rolesOnUsersData = new RolesOnUsersData();
+      await rolesOnUsersData.create({
+        roleId: toInteger(roleId),
+        userId: toInteger(user.id),
+      });
+    }
 
     return { user, person };
   } catch (error) {
